@@ -182,7 +182,7 @@ CloudWise/
 
 ## 8. Declaration
 
-AI assistance: ChatGPT generated the starter implementation, documentation, architecture diagram and automated test suite; it ran local tests and browser QA. The user must independently study, verify and modify the source, correctly describe AI assistance, and make an accurate declaration. Do not state that the project was completed during the hackathon or that it is wholly your independent work unless the facts support that statement.
+ChatGPT generated substantial parts of the application, tests, diagrams, documentation and demo. It also assisted with debugging, repository updates and deployment checks. The project owner configured Vercel and Supabase in their dashboards. This portfolio work was prepared after the advertised deadline. No claim of independent authorship, eligibility or on-time submission is made.
 
 ## Verification and limitations
 
