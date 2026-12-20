@@ -170,7 +170,7 @@ $("save-scenario").addEventListener("click",async()=>{
   catch(e){notify(e.message);}finally{$("save-scenario").disabled=false;}
 });
 function fillCompare(){
-  for(const id of ["compare-a","compare-b"]){const select=$(id),previous=select.value;select.replaceChildren(new Option("Select a scenario",""));saved.forEach(row=>select.append(new Option(row.name,row.id)));if(saved.some(r=>r.id===previous))select.value=previous;}
+  for(const id of ["compare-a","compare-b"]){const select=$(id),previous=select.value;select.replaceChildren(new Option("Select a scenario",""));saved.forEach(row=>select.append(new Option(saved.some(other=>other.id!==row.id && other.name===row.name)?row.name+" · "+row.id.slice(0,8):row.name,row.id)));if(saved.some(r=>r.id===previous))select.value=previous;}
   if(!$("compare-a").value&&saved[0])$("compare-a").value=saved[0].id;
   if((!$("compare-b").value||$("compare-b").value===$("compare-a").value)&&saved.length>1)$("compare-b").value=saved.find(row=>row.id!==$("compare-a").value).id;
 }
