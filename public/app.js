@@ -82,7 +82,7 @@ function renderEstimate(r){
     const row=el("div",undefined,"bar-row"),label=el("span",op.label,"bar-label"),track=el("div",undefined,"bar-track"),fill=el("div",undefined,"bar-fill"+(op.id===r.cheapest.id?" winner":""));fill.style.width=(op.total/max*100)+"%";track.append(fill);row.append(label,track,el("span",rupee(op.total),"bar-value"));bars.append(row);
     const tr=el("tr",undefined,op.id===r.cheapest.id?"best":"");tr.title=op.detail;[op.label,rupee(op.compute),rupee(op.storage),rupee(op.transfer),rupee(op.total)].forEach(x=>tr.append(el("td",x)));table.append(tr);
   }
-  setText("mixed-reserved",r.mixed.reserved);setText("mixed-demand",r.mixed.onDemandPeak);setText("mixed-total",rupee(r.mixed.total));setText("mixed-note","Reserved compute "+rupee(r.mixed.reservedCost)+" · on-demand compute "+rupee(r.mixed.onDemandCost)+" · storage and transfer included in total.");
+  setText("mixed-reserved",r.mixed.reserved);setText("mixed-demand",r.mixed.onDemandPeak);setText("mixed-total",rupee(r.mixed.total));setText("mixed-note","Save "+rupee(r.mixed.savingsVsOnDemand)+" per month vs on-demand. Reserved compute "+rupee(r.mixed.reservedCost)+" · on-demand compute "+rupee(r.mixed.onDemandCost)+" · storage and transfer included in total.");
   $("save-scenario").disabled=false;$("export-pdf").disabled=false;
   if(activeView==="scaling")renderScaling();
 }
