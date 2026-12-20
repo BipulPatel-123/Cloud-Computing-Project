@@ -176,6 +176,7 @@ function fillCompare(){
 }
 $("compare-btn").addEventListener("click",async()=>{
   const a=$("compare-a").value,b=$("compare-b").value;
+  $("compare-result").replaceChildren();
   if(!a||!b||a===b){showError("compare-error","Choose two different saved scenarios.");return;}
   showError("compare-error","");$("compare-btn").disabled=true;
   try{
