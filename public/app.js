@@ -41,6 +41,12 @@ function navigate(view){
 }
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.view)));
 $("mobile-menu").addEventListener("click",()=>{$("sidebar").classList.toggle("open");});
+document.addEventListener("keydown",event=>{
+  if(event.key==="Escape" && $("sidebar").classList.contains("open")){
+    $("sidebar").classList.remove("open");
+    $("mobile-menu").focus();
+  }
+});
 function hourEditor(){
   const grid=$("hour-grid");grid.replaceChildren();
   traffic.forEach((value,i)=>{
