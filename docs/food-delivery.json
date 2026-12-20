@@ -1,0 +1,10 @@
+{
+  "name": "Food delivery",
+  "users": 500,
+  "storageGB": 50,
+  "dataOutGB": 120,
+  "traffic": [20,12,8,5,5,12,25,50,90,135,210,380,470,410,160,125,210,330,490,650,530,340,155,75],
+  "vmSize": "small",
+  "osControl": true,
+  "campusData": true
+}

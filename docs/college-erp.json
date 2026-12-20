@@ -1,0 +1,10 @@
+{
+  "name": "College ERP",
+  "users": 500,
+  "storageGB": 50,
+  "dataOutGB": 120,
+  "traffic": [25,20,15,15,20,35,60,125,260,420,310,265,220,180,290,340,230,145,105,75,55,40,30,25],
+  "vmSize": "small",
+  "osControl": false,
+  "campusData": false
+}

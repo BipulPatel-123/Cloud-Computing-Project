@@ -29,6 +29,10 @@ function navigate(view){
   document.querySelectorAll(".view").forEach(v=>v.hidden=v.id!=="view-"+view);
   document.querySelectorAll(".nav-item[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
   setText("breadcrumb",({overview:"Overview",scaling:"Auto-scaling",scenarios:"Saved scenarios",compare:"Compare scenarios",rules:"How we decide"})[view]);
+  document.querySelectorAll(".nav-item[data-view]").forEach(b=>{
+    if(b.dataset.view===view)b.setAttribute("aria-current","page");
+    else b.removeAttribute("aria-current");
+  });
   $("sidebar").classList.remove("open");
   window.scrollTo({top:0,behavior:"instant"});
   if(view==="scaling")renderScaling();
@@ -37,6 +41,12 @@ function navigate(view){
 }
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.view)));
 $("mobile-menu").addEventListener("click",()=>{$("sidebar").classList.toggle("open");});
+document.addEventListener("keydown",event=>{
+  if(event.key==="Escape" && $("sidebar").classList.contains("open")){
+    $("sidebar").classList.remove("open");
+    $("mobile-menu").focus();
+  }
+});
 function hourEditor(){
   const grid=$("hour-grid");grid.replaceChildren();
   traffic.forEach((value,i)=>{
@@ -59,8 +69,16 @@ function setForm(w){
   for(const k of ["osControl","campusData","standardApp","sharedInstitutions"])$(k).checked=!!w[k];
   traffic=[...w.traffic];$("template").value=Object.keys(templates).find(k=>templates[k].every((x,i)=>x===traffic[i]))||"custom";hourEditor();drawMini();
 }
+$("hour-grid").addEventListener("invalid",()=>{
+  $("hour-editor").hidden=false;
+  setText("toggle-traffic","Hide hourly traffic");
+},true);
 async function calculate(){
   if(busy)return;
+  if($("hour-grid").querySelector("input:invalid")){
+    $("hour-editor").hidden=false;
+    setText("toggle-traffic","Hide hourly traffic");
+  }
   if(!$("workload-form").reportValidity())return;
   if(traffic.some(x=>!Number.isFinite(x)||x<0||x>100000)){showError("form-error","Enter a valid non-negative value for every traffic hour (maximum 100,000).");return;}
   showError("form-error","");busy=true;$("estimate-btn").disabled=true;setText("estimate-btn","Calculating…");
@@ -72,15 +90,17 @@ $("workload-form").addEventListener("submit",e=>{e.preventDefault();calculate();
 function renderEstimate(r){
   setText("metric-cost",rupee(r.cheapest.total));setText("metric-cost-detail",r.cheapest.label);
   setText("metric-service",r.recommendation.service);setText("metric-deployment",r.recommendation.deployment+" cloud deployment");
-  setText("metric-peak",num(r.summary.peakRps));setText("metric-savings",rupee(r.simulations.iaas.savings));setText("metric-savings-detail",r.simulations.iaas.savingsPercent+"% less than fixed compute");
-  setText("rec-service",r.recommendation.service);setText("rec-service-reason",r.recommendation.serviceReason);
+  setText("metric-peak",num(r.summary.peakRps));
+  $("metric-peak").nextElementSibling.textContent="req/s at "+hour(r.summary.peakHours[0])+
+    (r.summary.peakHours.length>1?" and "+(r.summary.peakHours.length-1)+" more hours":"");setText("metric-savings",rupee(r.simulations.iaas.savings));setText("metric-savings-detail",r.simulations.iaas.savingsPercent+"% less than fixed compute");
+  setText("rec-service",r.recommendation.service);setText("rec-service-reason",r.recommendation.serviceReason+" Estimated cost: "+rupee(r.recommendation.monthlyCost)+"/month.");
   setText("rec-deployment",r.recommendation.deployment);setText("rec-deployment-reason",r.recommendation.deploymentReason);
   const max=Math.max(...r.options.map(x=>x.total),1),bars=$("cost-bars"),table=$("cost-table");bars.replaceChildren();table.replaceChildren();
   for(const op of r.options){
     const row=el("div",undefined,"bar-row"),label=el("span",op.label,"bar-label"),track=el("div",undefined,"bar-track"),fill=el("div",undefined,"bar-fill"+(op.id===r.cheapest.id?" winner":""));fill.style.width=(op.total/max*100)+"%";track.append(fill);row.append(label,track,el("span",rupee(op.total),"bar-value"));bars.append(row);
     const tr=el("tr",undefined,op.id===r.cheapest.id?"best":"");tr.title=op.detail;[op.label,rupee(op.compute),rupee(op.storage),rupee(op.transfer),rupee(op.total)].forEach(x=>tr.append(el("td",x)));table.append(tr);
   }
-  setText("mixed-reserved",r.mixed.reserved);setText("mixed-demand",r.mixed.onDemandPeak);setText("mixed-total",rupee(r.mixed.total));setText("mixed-note","Reserved compute "+rupee(r.mixed.reservedCost)+" · on-demand compute "+rupee(r.mixed.onDemandCost)+" · storage and transfer included in total.");
+  setText("mixed-reserved",r.mixed.reserved);setText("mixed-demand",r.mixed.onDemandPeak);setText("mixed-total",rupee(r.mixed.total));setText("mixed-note","Save "+rupee(r.mixed.savingsVsOnDemand)+" per month vs on-demand. Reserved compute "+rupee(r.mixed.reservedCost)+" · on-demand compute "+rupee(r.mixed.onDemandCost)+" · storage and transfer included in total.");
   $("save-scenario").disabled=false;$("export-pdf").disabled=false;
   if(activeView==="scaling")renderScaling();
 }
@@ -90,7 +110,9 @@ function setupCanvas(canvas,height){
   const c=canvas.getContext("2d");c.scale(dpr,dpr);return {c,w:width,h:height};
 }
 function drawMini(){
-  const canvas=$("traffic-mini"),setup=setupCanvas(canvas,67);if(!setup)return;
+  const canvas=$("traffic-mini");
+  canvas.setAttribute("aria-label","Hourly requests per second: "+traffic.map((v,i)=>hour(i)+" "+(Number.isFinite(v)?v:"missing")).join(", "));
+  const setup=setupCanvas(canvas,67);if(!setup)return;
   const {c,w,h}=setup;const max=Math.max(...traffic.filter(Number.isFinite),1),bw=w/24,gap=3;
   traffic.forEach((v,i)=>{const height=Math.max(2,Number.isFinite(v)?v/max*(h-9):0);c.fillStyle=i>=8&&i<=17?"#7768f1":"#b4aaf9";c.beginPath();c.roundRect(i*bw+gap/2,h-height,bw-gap,height,3);c.fill();});
 }
@@ -118,6 +140,7 @@ function renderScaling(){
   setText("sim-waste",s.fixedWastePercent+"%");setText("sim-scaled-waste","Scaled waste: "+s.scaledWastePercent+"%");
   setText("sim-breaches",s.breachHours.length+" / 24");
   setText("sim-subtitle",mode==="iaas"?r.workload.vmSize[0].toUpperCase()+r.workload.vmSize.slice(1)+" IaaS VM · "+s.instanceHours+" active instance-hours/day":"PaaS app instance · "+s.instanceHours+" active instance-hours/day");
+  $("sim-subtitle").append(" · "+num(s.unservedRequests)+" requests above capacity per day (estimated)");
   plot($("scale-chart"),[
     {values:s.rows.map(x=>x.fixed),color:"#94a3b8",dash:true},
     {values:s.rows.map(x=>x.needed),color:"#6555ed",points:true},
@@ -127,6 +150,7 @@ function renderScaling(){
   for(const row of s.rows){const tr=el("tr");[hour(row.hour),num(row.rps),row.needed,row.allocated,row.fixed,num(row.capacity)].forEach(v=>tr.append(el("td",v)));const td=el("td");td.append(el("span",row.breach?"SLA breach":row.targetMiss?"Above target":"Healthy","tag "+(row.breach?"red":row.targetMiss?"warning":"green")));tr.append(td);t.append(tr);}
   const b=r.breakEven;
   setText("break-subtitle","Compared with "+b.cloudLabel+" at "+rupee(b.cloudMonthly)+"/month.");
+  $("break-subtitle").append(" Upfront hardware: "+rupee(b.upfront)+". Monthly upkeep: "+rupee(b.upkeep)+".");
   setText("break-label",b.month===null?"No break-even":b.month>60?"Break-even month "+b.month+" (outside chart)":"Break-even month "+b.month);
   plot($("break-chart"),[{values:b.points.map(p=>p.cloud),color:"#6555ed"},{values:b.points.map(p=>p.onPrem),color:"#0da984"}],{height:270,xLabels:i=>"M"+i,formatY:v=>v>=100000?num(v/100000)+"L":num(v/1000)+"k"});
 }
@@ -166,12 +190,13 @@ $("save-scenario").addEventListener("click",async()=>{
   catch(e){notify(e.message);}finally{$("save-scenario").disabled=false;}
 });
 function fillCompare(){
-  for(const id of ["compare-a","compare-b"]){const select=$(id),previous=select.value;select.replaceChildren(new Option("Select a scenario",""));saved.forEach(row=>select.append(new Option(row.name,row.id)));if(saved.some(r=>r.id===previous))select.value=previous;}
+  for(const id of ["compare-a","compare-b"]){const select=$(id),previous=select.value;select.replaceChildren(new Option("Select a scenario",""));saved.forEach(row=>select.append(new Option(saved.some(other=>other.id!==row.id && other.name===row.name)?row.name+" · "+row.id.slice(0,8):row.name,row.id)));if(saved.some(r=>r.id===previous))select.value=previous;}
   if(!$("compare-a").value&&saved[0])$("compare-a").value=saved[0].id;
   if((!$("compare-b").value||$("compare-b").value===$("compare-a").value)&&saved.length>1)$("compare-b").value=saved.find(row=>row.id!==$("compare-a").value).id;
 }
 $("compare-btn").addEventListener("click",async()=>{
   const a=$("compare-a").value,b=$("compare-b").value;
+  $("compare-result").replaceChildren();
   if(!a||!b||a===b){showError("compare-error","Choose two different saved scenarios.");return;}
   showError("compare-error","");$("compare-btn").disabled=true;
   try{
@@ -187,7 +212,7 @@ function renderCompare(a,b){
   card.append(summary);
   const table=el("table"),thead=el("thead"),tr=el("tr");["Metric",a.workload.name,b.workload.name,"Difference (B − A)"].forEach(x=>tr.append(el("th",x)));thead.append(tr);table.append(thead);
   const tbody=el("tbody");
-  const metrics=[...a.options.map((o,i)=>[o.label+" / month",o.total,b.options[i].total,rupee]),["Mixed plan / month",a.mixed.total,b.mixed.total,rupee],["Peak requests/sec",a.summary.peakRps,b.summary.peakRps,num],["IaaS savings / month",a.simulations.iaas.savings,b.simulations.iaas.savings,rupee],["IaaS SLA breaches",a.simulations.iaas.breachHours.length,b.simulations.iaas.breachHours.length,num]];
+  const metrics=[...a.options.map((o,i)=>[o.label+" / month",o.total,b.options[i].total,rupee]),["Mixed plan / month",a.mixed.total,b.mixed.total,rupee],["Daily requests",a.summary.dailyRequests,b.summary.dailyRequests,num],["Peak requests/sec",a.summary.peakRps,b.summary.peakRps,num],["IaaS savings / month",a.simulations.iaas.savings,b.simulations.iaas.savings,rupee],["Unserved requests per day (IaaS)",a.simulations.iaas.unservedRequests,b.simulations.iaas.unservedRequests,num],["IaaS SLA breaches",a.simulations.iaas.breachHours.length,b.simulations.iaas.breachHours.length,num]];
   for(const [name,x,y,format] of metrics){const row=el("tr");[name,format(x),format(y),(y-x>0?"+":"")+format(y-x)].forEach(v=>row.append(el("td",v)));tbody.append(row);}table.append(tbody);const scroll=el("div",undefined,"table-scroll");scroll.append(table);card.append(scroll);root.append(card);
 }
 async function newScenario(){
@@ -209,7 +234,13 @@ function downloadPDF(r){
   const a=el("a");a.href=url;a.download="CloudWise-"+r.workload.name.replace(/[^a-zA-Z0-9]+/g,"-")+".pdf";
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-$("export-pdf").addEventListener("click",()=>{if(current)downloadPDF(current);});
+$("export-pdf").addEventListener("click",()=>{if(!current)return;
+  const form=getWorkload();
+  if(Object.keys(form).some(k=>JSON.stringify(form[k])!==JSON.stringify(current.workload[k]))){
+    notify("Calculate the edited workload before exporting.");
+    return;
+  }
+  downloadPDF(current);});
 async function init(){
   hourEditor();drawMini();checkHealth();showRateCard();refreshSaved();
   const match=location.pathname.match(/^\/scenario\/([a-f0-9-]+)$/i);
