@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="description" content="CloudWise — model cloud costs using the fictional ABES Cloud rate card."/>
+<title>CloudWise | Cloud cost advisor</title>
+<link rel="stylesheet" href="/styles.css"/>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="/" aria-label="CloudWise home"><span class="brand-mark" aria-hidden="true">CW</span><span><strong>CloudWise<span class="brand-dot">.</span></strong><small>Cloud cost advisor</small></span></a>
+    <div class="workspace"><span class="workspace-icon">A</span><span><strong>ABES Cloud</strong><small>Student workspace</small></span></div>
+    <nav aria-label="Main navigation">
+      <p class="nav-label">WORKSPACE</p>
+      <button class="nav-item active" data-view="overview"><span class="nav-icon">▦</span> Overview</button>
+      <button class="nav-item" data-view="scaling"><span class="nav-icon">≈</span> Auto-scaling</button>
+      <button class="nav-item" data-view="scenarios"><span class="nav-icon">▣</span> Saved scenarios <span id="scenario-count" class="count">0</span></button>
+      <button class="nav-item" data-view="compare"><span class="nav-icon">◫</span> Compare scenarios</button>
+      <p class="nav-label second">RESOURCES</p>
+      <button class="nav-item" data-view="rules"><span class="nav-icon">ⓘ</span> How we decide</button>
+      <a class="nav-item" href="/health" target="_blank" rel="noopener"><span class="nav-icon">⌁</span> API health</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="simulation-note"><span class="simulation-icon">☁</span><strong>Simulation mode</strong><p>Fictional ABES rates. No real resources are provisioned or billed.</p></div>
+      <div class="profile"><div class="avatar">G</div><div><strong>Guest workspace</strong><small>Private saved list · share by link</small></div></div>
+    </div>
+  </aside>
+  <div class="main-shell">
+    <header class="topbar"><div class="breadcrumbs"><button id="mobile-menu" class="mobile-menu icon-button" aria-label="Toggle navigation">☰</button><span>Workspace</span><span class="crumb-divider">/</span><strong id="breadcrumb">Overview</strong></div><div class="top-actions"><span class="status"><i></i><span id="api-status">Connecting</span></span><button id="new-scenario" class="button primary small">＋ New scenario</button></div></header>
+    <main>
+      <div id="notice" class="toast" role="status" aria-live="polite" hidden></div>
+      <section class="view" id="view-overview">
+        <div class="page-heading"><div><div class="eyebrow">CLOUD PLANNING</div><h1>Cloud cost advisor</h1><p>Model your workload, compare service costs, and plan for traffic spikes.</p></div><button class="button secondary" id="export-pdf" disabled>⇩ Export PDF</button></div>
+        <div id="summary" class="summary-grid" aria-live="polite">
+          <article class="metric"><span class="metric-label">Lowest standard plan</span><strong id="metric-cost">—</strong><span class="metric-note" id="metric-cost-detail">Calculate an estimate</span><span class="metric-icon">₹</span></article>
+          <article class="metric"><span class="metric-label">Recommended service</span><strong id="metric-service">—</strong><span class="metric-note" id="metric-deployment">Deployment model</span><span class="metric-icon blue">◈</span></article>
+          <article class="metric"><span class="metric-label">Peak traffic</span><strong id="metric-peak">—</strong><span class="metric-note">Requests per second</span><span class="metric-icon violet">⌁</span></article>
+          <article class="metric"><span class="metric-label">Scaling savings</span><strong id="metric-savings">—</strong><span class="metric-note" id="metric-savings-detail">vs fixed peak compute</span><span class="metric-icon green">↗</span></article>
+        </div>
+        <div class="dashboard-grid">
+          <article class="card workload-card">
+            <div class="card-heading"><div><h2>Workload configuration</h2><p>Set the requirements for your application.</p></div><span class="outline-icon">⚙</span></div>
+            <form id="workload-form">
+              <label class="field">Scenario name<input id="name" name="name" maxlength="80" required value="College ERP" placeholder="e.g. Campus portal"/></label>
+              <label class="field">Traffic profile<select id="template"><option value="erp">College ERP</option><option value="food">Food delivery</option><option value="startup">Growing startup</option><option value="steady">Steady traffic</option><option value="custom">Custom (24 values)</option></select></label>
+              <div class="mini-chart-wrap"><div class="mini-chart-heading"><span>24-hour request pattern</span><button type="button" class="text-button" id="toggle-traffic">Edit hourly traffic</button></div><canvas id="traffic-mini" height="67" aria-label="Traffic profile chart"></canvas><div class="mini-axis"><span>00:00</span><span>12:00</span><span>23:00</span></div></div>
+              <div id="hour-editor" hidden><div class="hour-grid" id="hour-grid"></div></div>
+              <div class="form-grid"><label class="field">Monthly users<input id="users" type="number" min="0" max="1000000" step="1" required value="500"/></label><label class="field">Storage (GB)<input id="storageGB" type="number" min="0" max="1000000" step="any" required value="50"/></label><label class="field">Data out (GB/month)<input id="dataOutGB" type="number" min="0" max="1000000" step="any" required value="120"/></label><label class="field">IaaS VM size<select id="vmSize"><option value="small">Small · 100 req/s</option><option value="medium">Medium · 200 req/s</option><option value="large">Large · 400 req/s</option></select></label></div>
+              <div class="requirements"><h3>Workload requirements</h3><label class="check-row"><span><strong>OS-level control</strong><small>Manage your own operating system</small></span><input id="osControl" type="checkbox" role="switch"/><span class="switch"></span></label><label class="check-row"><span><strong>Data must stay on campus</strong><small>Campus-only data residency</small></span><input id="campusData" type="checkbox" role="switch"/><span class="switch"></span></label><label class="check-row"><span><strong>Ready-made application</strong><small>No custom development needed</small></span><input id="standardApp" type="checkbox" role="switch"/><span class="switch"></span></label><label class="check-row"><span><strong>Shared by institutions</strong><small>Common governance requirements</small></span><input id="sharedInstitutions" type="checkbox" role="switch"/><span class="switch"></span></label></div>
+              <p id="form-error" class="error-text" role="alert" hidden></p>
+              <button id="estimate-btn" class="button primary full" type="submit">Calculate estimate</button>
+            </form>
+          </article>
+          <div class="results-column">
+            <article class="card recommendation-card">
+              <div class="card-heading"><div><h2>Recommended architecture</h2><p>Based on your workload requirements.</p></div><span class="tag green">Rule-based</span></div>
+              <div class="rec-grid"><div class="rec-item"><span class="rec-icon blue">◈</span><div><span>Service model</span><h3 id="rec-service">—</h3><p id="rec-service-reason">Run an estimate to see your recommendation.</p></div></div><div class="rec-item"><span class="rec-icon purple">☁</span><div><span>Deployment model</span><h3 id="rec-deployment">—</h3><p id="rec-deployment-reason">Recommendations are based on your workload.</p></div></div></div>
+              <button class="text-button" data-view="rules">View decision rules</button>
+            </article>
+            <article class="card cost-card">
+              <div class="card-heading"><div><h2>Monthly cost comparison</h2><p>Estimated total for a 30-day month · INR</p></div><span class="tag muted">ABES rate card</span></div>
+              <div id="cost-bars" class="cost-bars" aria-live="polite"><p class="muted-text">Estimates will appear here.</p></div>
+              <div class="table-scroll"><table><thead><tr><th>Option</th><th>Compute</th><th>Storage</th><th>Transfer</th><th>Total</th></tr></thead><tbody id="cost-table"></tbody></table></div><p class="footnote">On-premise storage and transfer have no separate rate in this model. SaaS pricing includes the subscription in compute.</p>
+            </article>
+            <article class="card mixed-card"><div class="card-heading"><div><h2>Optimized mixed plan</h2><p>Reserved base load + on-demand peaks</p></div><span class="tag green">Optimized</span></div><div class="mixed-grid"><div><span>Reserved instances</span><strong id="mixed-reserved">—</strong></div><div><span>Peak on-demand</span><strong id="mixed-demand">—</strong></div><div><span>Monthly total</span><strong id="mixed-total">—</strong></div></div><p class="footnote" id="mixed-note">All possible reserved quantities are evaluated.</p></article>
+            <div class="result-actions"><button id="save-scenario" class="button primary" disabled>Save scenario</button><button class="button secondary" data-view="scaling">View scaling simulation</button></div>
+          </div>
+        </div>
+      </section>
+      <section class="view" id="view-scaling" hidden>
+        <div class="page-heading"><div><div class="eyebrow">ELASTICITY ANALYSIS</div><h1>Auto-scaling simulator</h1><p>Explore a 24-hour workload with a one-hour scale-up delay.</p></div><label class="field compact">Instance type<select id="sim-type"><option value="iaas">IaaS selected VM</option><option value="paas">PaaS app instance</option></select></label></div>
+        <div class="summary-grid"><article class="metric"><span class="metric-label">Fixed peak instances</span><strong id="sim-peak">—</strong><span class="metric-note">Provisioned every hour</span></article><article class="metric"><span class="metric-label">Monthly compute saved</span><strong id="sim-saving">—</strong><span class="metric-note" id="sim-saving-percent">vs fixed compute</span></article><article class="metric"><span class="metric-label">Fixed capacity waste</span><strong id="sim-waste">—</strong><span class="metric-note" id="sim-scaled-waste">vs scaled capacity</span></article><article class="metric"><span class="metric-label">SLA breach hours</span><strong id="sim-breaches">—</strong><span class="metric-note">Traffic exceeds active capacity</span></article></div>
+        <article class="card chart-card"><div class="card-heading"><div><h2>Instance provisioning over 24 hours</h2><p id="sim-subtitle">Needed, active and fixed peak instances by hour.</p></div><span class="tag muted">70% target utilization</span></div><div class="legend"><span><i style="background:#6555ed"></i> Needed</span><span><i style="background:#0da984"></i> Active (delayed)</span><span><i style="background:#94a3b8"></i> Fixed peak</span><span><i style="background:#f59e0b"></i> SLA breach</span></div><canvas id="scale-chart" class="chart" height="310" aria-label="Hourly instance provisioning chart"></canvas></article>
+        <article class="card"><div class="card-heading"><div><h2>Hourly details</h2><p>Actual serving capacity versus demand.</p></div></div><div class="table-scroll"><table><thead><tr><th>Hour</th><th>Traffic (req/s)</th><th>Needed</th><th>Active</th><th>Fixed</th><th>Active capacity</th><th>Status</th></tr></thead><tbody id="hour-table"></tbody></table></div></article>
+        <article class="card chart-card"><div class="card-heading"><div><h2>Cloud vs on-premise break-even</h2><p id="break-subtitle">Cumulative cash costs over 60 months.</p></div><span id="break-label" class="tag muted">—</span></div><div class="legend"><span><i style="background:#6555ed"></i> Cheapest cloud option</span><span><i style="background:#0da984"></i> On-premise cash cost</span></div><canvas id="break-chart" class="chart" height="270" aria-label="Cumulative cost break-even chart"></canvas><p class="footnote">Cash-flow comparison uses purchase cost upfront, monthly upkeep and a constant cloud monthly rate. No taxes, financing or hardware replacement are assumed.</p></article>
+      </section>
+      <section class="view" id="view-scenarios" hidden>
+        <div class="page-heading"><div><div class="eyebrow">YOUR WORKSPACE</div><h1>Saved scenarios</h1><p>Reopen a workload, share its link, or compare it with another scenario.</p></div><button class="button primary" data-action="new">＋ New scenario</button></div>
+        <article class="card"><div class="card-heading"><div><h2>Scenario library</h2><p>Scenarios are stored by the backend. Anyone with a share link can view that scenario.</p></div><input class="search-input" id="scenario-search" type="search" placeholder="Search scenarios" aria-label="Search scenarios"/></div><div id="saved-list"></div></article>
+      </section>
+      <section class="view" id="view-compare" hidden>
+        <div class="page-heading"><div><div class="eyebrow">DECISION SUPPORT</div><h1>Compare scenarios</h1><p>Choose two saved workloads to see differences side by side.</p></div></div>
+        <article class="card"><div class="form-grid"><label class="field">Scenario A<select id="compare-a"><option value="">Select a scenario</option></select></label><label class="field">Scenario B<select id="compare-b"><option value="">Select a scenario</option></select></label></div><button id="compare-btn" class="button primary">Compare scenarios</button><p id="compare-error" class="error-text" hidden></p></article><div id="compare-result"></div>
+      </section>
+      <section class="view" id="view-rules" hidden>
+        <div class="page-heading"><div><div class="eyebrow">TRANSPARENT ESTIMATES</div><h1>How we decide</h1><p>Every recommendation and calculation follows documented rules.</p></div></div>
+        <div class="rules-grid"><article class="card"><h2>Service model</h2><ol class="rules-list"><li><strong>IaaS</strong><p>OS-level control is needed (takes precedence).</p></li><li><strong>SaaS</strong><p>No OS control and a ready-made app meets the need.</p></li><li><strong>PaaS</strong><p>Otherwise, a custom app runs on a managed runtime.</p></li></ol></article><article class="card"><h2>Deployment model</h2><ol class="rules-list"><li><strong>Private</strong><p>Campus-only data plus OS control or shared-institution requirements.</p></li><li><strong>Hybrid</strong><p>Campus-only data stays private; only non-sensitive compute uses public cloud.</p></li><li><strong>Community</strong><p>Shared institutions with common requirements, no campus-only residency.</p></li><li><strong>Public</strong><p>Otherwise, pooled public cloud infrastructure.</p></li></ol></article></div>
+        <article class="card"><div class="card-heading"><div><h2>ABES Cloud rate card</h2><p>Fictional rates used for academic simulation.</p></div></div><div class="table-scroll"><table><thead><tr><th>Resource</th><th>Rate</th><th>Capacity</th></tr></thead><tbody id="rate-table"></tbody></table></div></article>
+        <article class="card"><h2>Calculation assumptions</h2><ul class="assumptions"><li><strong>Required instances:</strong> max(1, ceil(requests per second / (capacity × 0.70))).</li><li><strong>Scaling delay:</strong> hour 0 begins provisioned for its own demand. Scale-down is immediate; scale-up capacity is available next hour. SLA breach means demand exceeds active physical capacity, not merely 70% utilization.</li><li><strong>Monthly cost:</strong> the daily traffic curve repeats over 30 days; on-demand and PaaS use active instance-hours. Reserved capacity stays at the peak for 720 hours with a 40% discount.</li><li><strong>Storage and data-out:</strong> ₹2/GB-month and ₹5/GB respectively are added to all cloud options. No separate on-premise rates are specified, so these columns are zero for on-premise.</li><li><strong>On-premise:</strong> provision enough 400 req/s servers for peak demand at 70%; each costs ₹240,000 / 36 months + ₹3,000/month. Break-even instead uses full upfront purchase plus upkeep.</li><li><strong>Mixed plan:</strong> search every possible reserved count and add on-demand instances for active load above it. The cheapest mix is shown.</li><li><strong>Comparison:</strong> cheapest price does not guarantee the model meets security or application needs; recommendations are rules-based and separate from cost.</li></ul></article>
+      </section>
+    </main>
+    <footer class="main-footer"><span>CloudWise · Fundamental Cloud Computing</span><span>Academic simulator · Problem 2</span></footer>
+  </div>
+</div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

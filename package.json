@@ -1,0 +1,9 @@
+{
+  "name": "cloudwise",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Cloud service-model and cost advisor using ABES fictional pricing.",
+  "scripts": { "dev": "node --env-file-if-exists=.env server.js", "start": "node --env-file-if-exists=.env server.js", "test": "node --test --test-concurrency=1 tests/*.test.js" },
+  "engines": { "node": ">=22" }
+}
