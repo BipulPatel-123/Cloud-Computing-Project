@@ -29,6 +29,10 @@ function navigate(view){
   document.querySelectorAll(".view").forEach(v=>v.hidden=v.id!=="view-"+view);
   document.querySelectorAll(".nav-item[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
   setText("breadcrumb",({overview:"Overview",scaling:"Auto-scaling",scenarios:"Saved scenarios",compare:"Compare scenarios",rules:"How we decide"})[view]);
+  document.querySelectorAll(".nav-item[data-view]").forEach(b=>{
+    if(b.dataset.view===view)b.setAttribute("aria-current","page");
+    else b.removeAttribute("aria-current");
+  });
   $("sidebar").classList.remove("open");
   window.scrollTo({top:0,behavior:"instant"});
   if(view==="scaling")renderScaling();
