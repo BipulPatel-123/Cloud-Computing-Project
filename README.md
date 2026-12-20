@@ -52,11 +52,9 @@ Local development uses `.data/scenarios.json` only so the program works offline 
 
 ## 4. Proof of zero cost
 
-- The local development project uses no external paid service, API or package.
-- Planned approved hosting: Vercel Hobby, Supabase Free, GitHub.
-- No paid services or cards were used to create this local package.
-- Verify the plan and free limits in your own account before any deployment. Do not enter a card, select a paid tier, or upgrade.
-- No cloud account has been provisioned by this project package. Only confirm your own no-card/no-paid-plan declaration after you have independently verified it.
+The project uses Vercel Hobby, Supabase Free and a public GitHub repository. The dashboard figures come from an invented rate card. Calculations provision zero real VMs. PDF generation happens locally in the browser.
+
+The deployment owner must verify account billing and any no-card declaration personally. Do not include receipts containing personal details or credentials in this public repository.
 
 ## 5. Scaling to 800 users
 
