@@ -130,6 +130,7 @@ function renderScaling(){
   for(const row of s.rows){const tr=el("tr");[hour(row.hour),num(row.rps),row.needed,row.allocated,row.fixed,num(row.capacity)].forEach(v=>tr.append(el("td",v)));const td=el("td");td.append(el("span",row.breach?"SLA breach":row.targetMiss?"Above target":"Healthy","tag "+(row.breach?"red":row.targetMiss?"warning":"green")));tr.append(td);t.append(tr);}
   const b=r.breakEven;
   setText("break-subtitle","Compared with "+b.cloudLabel+" at "+rupee(b.cloudMonthly)+"/month.");
+  $("break-subtitle").append(" Upfront hardware: "+rupee(b.upfront)+". Monthly upkeep: "+rupee(b.upkeep)+".");
   setText("break-label",b.month===null?"No break-even":b.month>60?"Break-even month "+b.month+" (outside chart)":"Break-even month "+b.month);
   plot($("break-chart"),[{values:b.points.map(p=>p.cloud),color:"#6555ed"},{values:b.points.map(p=>p.onPrem),color:"#0da984"}],{height:270,xLabels:i=>"M"+i,formatY:v=>v>=100000?num(v/100000)+"L":num(v/1000)+"k"});
 }
