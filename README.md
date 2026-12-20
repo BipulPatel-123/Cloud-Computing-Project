@@ -5,9 +5,9 @@
 - **Student:** Fill in your name only when preparing your own documentation.
 - **Roll number:** Set your roll number in `.env` and complete this field yourself.
 - **Problem:** 2 — CloudWise, Fundamental Cloud Computing (25VA302).
-- **Summary (12 words):** Compare cloud models, calculate monthly costs, and simulate elastic scaling for workloads.
+- **Summary:** Compare cloud models, calculate monthly costs, and simulate elastic scaling for workloads.
 
-This is an AI-assisted **learning implementation**, prepared after the announced hackathon deadline. It is not a claim of a timely submission or independent authorship. The local app is functional; a live approved-platform deployment requires your own authorized accounts and database configuration.
+This is an AI-assisted **learning implementation**, prepared after the announced hackathon deadline. It is not a claim of a timely submission or independent authorship. The live application runs on Vercel with Supabase storage.
 
 ## 2. System parameters
 
@@ -38,7 +38,7 @@ Required instances = max(1, ceil(requests per second / (instance capacity × 0.7
 
 ![CloudWise architecture](docs/architecture.png)
 
-| Layer | Technology | Planned cloud service and model | Why |
+| Layer | Technology | Cloud service and model | Why |
 |---|---|---|---|
 | UI | HTML, CSS, JavaScript, Canvas | Vercel static hosting / PaaS | Static assets distributed independently of backend |
 | Backend | Node.js serverless REST handlers | Vercel functions / PaaS | Stateless on-demand compute; same-origin REST |
@@ -86,7 +86,7 @@ If port 3000 is in use, set `PORT=3001` in `.env`, restart, then open http://loc
 2. Open the SQL editor and execute the contents of `supabase/schema.sql`. This creates the scenarios table, an index and row-level security with no public client policies.
 3. The backend needs the project URL and server-side service-role key. Set these in your local `.env` or the hosting provider's encrypted environment settings. **Do not paste keys into public source, the browser, or chat.**
 4. Restart locally and verify a saved scenario still works after a server restart. The top status will indicate Cloud database.
-5. If faculty permits a new submission or this is for portfolio learning, connect an authorized public GitHub repository to Vercel Hobby. Import the project root and use the included `vercel.json`. The static `public/` directory and `api/` handlers are prepared for this setup. Configure the three project environment variables below. Deployment on those accounts was not executed or verified in this package.
+5. If faculty permits a new submission or this is for portfolio learning, connect an authorized public GitHub repository to Vercel Hobby. Import the project root and use the included `vercel.json`. The static `public/` directory and `api/` handlers are prepared for this setup. Configure the three project environment variables below. Follow these steps for a separate deployment.
 6. Verify the generated frontend URL, `/health`, `/api/estimate`, and a saved share link from a second browser. Do not deploy or add commits for the expired hackathon unless faculty explicitly authorizes an extension.
 
 ### Environment variables
@@ -189,4 +189,4 @@ ChatGPT generated substantial parts of the application, tests, diagrams, documen
 - Local engine and API test suite covers official rates, minimum instances, delayed scaling, SLA vs target misses, mixed plans, decision rules, validation, break-even and durable local scenario CRUD.
 - Browser preview verified the dashboard, traffic templates, two saved scenarios, comparison, and scaling chart.
 - Three bonus features implemented: break-even graph, exhaustive mixed plan optimization, and client-generated PDF report. Optional natural-language AI form fill was not added.
-- Cloud database configuration, remote deployment, provider quotas, public-scale security and load testing need separate verification with authorized accounts.
+- Production checks at fed13a6 included a successful health response and create, read and delete of a temporary Supabase scenario. Quotas, large-scale security and 800 concurrent users remain untested.
