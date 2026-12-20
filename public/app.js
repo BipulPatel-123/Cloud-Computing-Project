@@ -69,6 +69,10 @@ function setForm(w){
   for(const k of ["osControl","campusData","standardApp","sharedInstitutions"])$(k).checked=!!w[k];
   traffic=[...w.traffic];$("template").value=Object.keys(templates).find(k=>templates[k].every((x,i)=>x===traffic[i]))||"custom";hourEditor();drawMini();
 }
+$("hour-grid").addEventListener("invalid",()=>{
+  $("hour-editor").hidden=false;
+  setText("toggle-traffic","Hide hourly traffic");
+},true);
 async function calculate(){
   if(busy)return;
   if($("hour-grid").querySelector("input:invalid")){
