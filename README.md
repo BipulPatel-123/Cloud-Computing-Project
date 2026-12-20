@@ -175,16 +175,12 @@ CloudWise/
 
 ## 7. Important links
 
-| Link / submission item | Status |
-|---|---|
-| Local demo | http://localhost:3000/ |
-| Local health | http://localhost:3000/health |
-| Live frontend URL | Not deployed |
-| Live health URL | Not deployed |
-| GitHub | Not pushed; create/use your own repository only when authorized |
-| Demo video | Not recorded; follow `docs/DEMO_AND_VIVA.md` to record your own |
-| Architecture diagram | `docs/architecture.png` and `docs/architecture.pdf` |
-| Evaluator login | No sign-in needed — open app as guest. Guest saves are private to the browser token. |
+- [CloudWise production dashboard](https://cloud-computing-project-theta.vercel.app/)
+- [Live health endpoint](https://cloud-computing-project-theta.vercel.app/health)
+- [GitHub source](https://github.com/BipulPatel-123/Cloud-Computing-Project)
+- [Architecture diagram](docs/architecture.png)
+- Evaluators can use guest mode without a login. Save both workloads in the same browser to compare them.
+- The portfolio branch contains post-deployment work. Production was verified at commit `fed13a6`.
 
 ## 8. Declaration
 
