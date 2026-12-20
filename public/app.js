@@ -102,7 +102,9 @@ function setupCanvas(canvas,height){
   const c=canvas.getContext("2d");c.scale(dpr,dpr);return {c,w:width,h:height};
 }
 function drawMini(){
-  const canvas=$("traffic-mini"),setup=setupCanvas(canvas,67);if(!setup)return;
+  const canvas=$("traffic-mini");
+  canvas.setAttribute("aria-label","Hourly requests per second: "+traffic.map((v,i)=>hour(i)+" "+(Number.isFinite(v)?v:"missing")).join(", "));
+  const setup=setupCanvas(canvas,67);if(!setup)return;
   const {c,w,h}=setup;const max=Math.max(...traffic.filter(Number.isFinite),1),bw=w/24,gap=3;
   traffic.forEach((v,i)=>{const height=Math.max(2,Number.isFinite(v)?v/max*(h-9):0);c.fillStyle=i>=8&&i<=17?"#7768f1":"#b4aaf9";c.beginPath();c.roundRect(i*bw+gap/2,h-height,bw-gap,height,3);c.fill();});
 }
