@@ -6,3 +6,6 @@
 @media print{.sidebar,.topbar,.main-footer,.result-actions,.workload-card,.page-heading .button,#notice,.text-button{display:none!important}.main-shell{width:100%;margin:0}main{padding:0}.dashboard-grid{display:block}.card,.metric{break-inside:avoid;box-shadow:none}.summary-grid{grid-template-columns:repeat(4,1fr)}body{background:white}}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+
+.saved-item>div:first-child,.compare-card{min-width:0;overflow-wrap:anywhere}.saved-actions{flex-shrink:0}
+@media(max-width:650px){.saved-actions{max-width:100%}}
