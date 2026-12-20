@@ -71,6 +71,10 @@ function setForm(w){
 }
 async function calculate(){
   if(busy)return;
+  if($("hour-grid").querySelector("input:invalid")){
+    $("hour-editor").hidden=false;
+    setText("toggle-traffic","Hide hourly traffic");
+  }
   if(!$("workload-form").reportValidity())return;
   if(traffic.some(x=>!Number.isFinite(x)||x<0||x>100000)){showError("form-error","Enter a valid non-negative value for every traffic hour (maximum 100,000).");return;}
   showError("form-error","");busy=true;$("estimate-btn").disabled=true;setText("estimate-btn","Calculating…");
