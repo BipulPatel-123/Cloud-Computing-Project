@@ -72,7 +72,9 @@ $("workload-form").addEventListener("submit",e=>{e.preventDefault();calculate();
 function renderEstimate(r){
   setText("metric-cost",rupee(r.cheapest.total));setText("metric-cost-detail",r.cheapest.label);
   setText("metric-service",r.recommendation.service);setText("metric-deployment",r.recommendation.deployment+" cloud deployment");
-  setText("metric-peak",num(r.summary.peakRps));setText("metric-savings",rupee(r.simulations.iaas.savings));setText("metric-savings-detail",r.simulations.iaas.savingsPercent+"% less than fixed compute");
+  setText("metric-peak",num(r.summary.peakRps));
+  $("metric-peak").nextElementSibling.textContent="req/s at "+hour(r.summary.peakHours[0])+
+    (r.summary.peakHours.length>1?" and "+(r.summary.peakHours.length-1)+" more hours":"");setText("metric-savings",rupee(r.simulations.iaas.savings));setText("metric-savings-detail",r.simulations.iaas.savingsPercent+"% less than fixed compute");
   setText("rec-service",r.recommendation.service);setText("rec-service-reason",r.recommendation.serviceReason+" Estimated cost: "+rupee(r.recommendation.monthlyCost)+"/month.");
   setText("rec-deployment",r.recommendation.deployment);setText("rec-deployment-reason",r.recommendation.deploymentReason);
   const max=Math.max(...r.options.map(x=>x.total),1),bars=$("cost-bars"),table=$("cost-table");bars.replaceChildren();table.replaceChildren();
