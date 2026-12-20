@@ -191,7 +191,7 @@ function renderCompare(a,b){
   card.append(summary);
   const table=el("table"),thead=el("thead"),tr=el("tr");["Metric",a.workload.name,b.workload.name,"Difference (B − A)"].forEach(x=>tr.append(el("th",x)));thead.append(tr);table.append(thead);
   const tbody=el("tbody");
-  const metrics=[...a.options.map((o,i)=>[o.label+" / month",o.total,b.options[i].total,rupee]),["Mixed plan / month",a.mixed.total,b.mixed.total,rupee],["Daily requests",a.summary.dailyRequests,b.summary.dailyRequests,num],["Peak requests/sec",a.summary.peakRps,b.summary.peakRps,num],["IaaS savings / month",a.simulations.iaas.savings,b.simulations.iaas.savings,rupee],["IaaS SLA breaches",a.simulations.iaas.breachHours.length,b.simulations.iaas.breachHours.length,num]];
+  const metrics=[...a.options.map((o,i)=>[o.label+" / month",o.total,b.options[i].total,rupee]),["Mixed plan / month",a.mixed.total,b.mixed.total,rupee],["Daily requests",a.summary.dailyRequests,b.summary.dailyRequests,num],["Peak requests/sec",a.summary.peakRps,b.summary.peakRps,num],["IaaS savings / month",a.simulations.iaas.savings,b.simulations.iaas.savings,rupee],["Unserved requests per day (IaaS)",a.simulations.iaas.unservedRequests,b.simulations.iaas.unservedRequests,num],["IaaS SLA breaches",a.simulations.iaas.breachHours.length,b.simulations.iaas.breachHours.length,num]];
   for(const [name,x,y,format] of metrics){const row=el("tr");[name,format(x),format(y),(y-x>0?"+":"")+format(y-x)].forEach(v=>row.append(el("td",v)));tbody.append(row);}table.append(tbody);const scroll=el("div",undefined,"table-scroll");scroll.append(table);card.append(scroll);root.append(card);
 }
 async function newScenario(){
