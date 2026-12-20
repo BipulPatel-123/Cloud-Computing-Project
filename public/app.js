@@ -120,6 +120,7 @@ function renderScaling(){
   setText("sim-waste",s.fixedWastePercent+"%");setText("sim-scaled-waste","Scaled waste: "+s.scaledWastePercent+"%");
   setText("sim-breaches",s.breachHours.length+" / 24");
   setText("sim-subtitle",mode==="iaas"?r.workload.vmSize[0].toUpperCase()+r.workload.vmSize.slice(1)+" IaaS VM · "+s.instanceHours+" active instance-hours/day":"PaaS app instance · "+s.instanceHours+" active instance-hours/day");
+  $("sim-subtitle").append(" · "+num(s.unservedRequests)+" requests above capacity per day (estimated)");
   plot($("scale-chart"),[
     {values:s.rows.map(x=>x.fixed),color:"#94a3b8",dash:true},
     {values:s.rows.map(x=>x.needed),color:"#6555ed",points:true},
