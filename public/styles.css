@@ -9,3 +9,5 @@
 
 .saved-item>div:first-child,.compare-card{min-width:0;overflow-wrap:anywhere}.saved-actions{flex-shrink:0}
 @media(max-width:650px){.saved-actions{max-width:100%}}
+
+@media(max-width:420px){.rec-grid,.mixed-grid{grid-template-columns:1fr}.result-actions{flex-wrap:wrap}.bar-row{grid-template-columns:1fr auto}.bar-track{grid-row:2;grid-column:1 / -1}.bar-value{overflow-wrap:anywhere}}
