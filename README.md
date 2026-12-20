@@ -7,7 +7,7 @@
 - **Problem:** 2 — CloudWise, Fundamental Cloud Computing (25VA302).
 - **Summary:** Compare cloud models, calculate monthly costs, and simulate elastic scaling for workloads.
 
-This is an AI-assisted **learning implementation**, prepared after the announced hackathon deadline. It is not a claim of a timely submission or independent authorship. The live application runs on Vercel with Supabase storage.
+This is an AI-assisted **learning implementation**. The project owner reports an updated deadline of midnight at the end of 23 December 2026 (00:00 IST on 24 December). Faculty confirmation is pending. The live application runs on Vercel with Supabase storage.
 
 ## 2. System parameters
 
@@ -87,7 +87,7 @@ If port 3000 is in use, set `PORT=3001` in `.env`, restart, then open http://loc
 3. The backend needs the project URL and server-side service-role key. Set these in your local `.env` or the hosting provider's encrypted environment settings. **Do not paste keys into public source, the browser, or chat.**
 4. Restart locally and verify a saved scenario still works after a server restart. The top status will indicate Cloud database.
 5. If faculty permits a new submission or this is for portfolio learning, connect an authorized public GitHub repository to Vercel Hobby. Import the project root and use the included `vercel.json`. The static `public/` directory and `api/` handlers are prepared for this setup. Configure the three project environment variables below. Follow these steps for a separate deployment.
-6. Verify the generated frontend URL, `/health`, `/api/estimate`, and a saved share link from a second browser. Do not deploy or add commits for the expired hackathon unless faculty explicitly authorizes an extension.
+6. Verify the generated frontend URL, `/health`, `/api/estimate`, and a saved share link from a second browser. Check the official class announcement before submitting for assessment.
 
 ### Environment variables
 
@@ -180,9 +180,18 @@ CloudWise/
 - Evaluators can use guest mode without a login. Save both workloads in the same browser to compare them.
 - The portfolio branch contains post-deployment work. Production was verified at commit `fed13a6`.
 
+### Demo and review materials
+
+- [Narrated demo transcript with timestamps](docs/DEMO_TRANSCRIPT.md)
+- [Worked viva questions](docs/VIVA.md)
+- [Manual acceptance checks](docs/TEST_PLAN.md)
+- [Deployment troubleshooting](docs/OPERATIONS.md)
+- [Data handling](docs/PRIVACY.md)
+- Sample API requests for [College ERP](docs/college-erp.json) and [Food delivery](docs/food-delivery.json)
+
 ## 8. Declaration
 
-ChatGPT generated substantial parts of the application, tests, diagrams, documentation and demo. It also assisted with debugging, repository updates and deployment checks. The project owner configured Vercel and Supabase in their dashboards. This portfolio work was prepared after the advertised deadline. No claim of independent authorship, eligibility or on-time submission is made.
+ChatGPT generated substantial parts of the application, tests, diagrams, documentation and demo. It also assisted with debugging, repository updates and deployment checks. The project owner configured Vercel and Supabase in their dashboards. The portfolio updates were prepared after the original 20 December deadline. This record makes no claim of independent authorship or submission eligibility.
 
 ## Verification and limitations
 
