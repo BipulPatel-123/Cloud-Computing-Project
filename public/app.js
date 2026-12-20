@@ -234,7 +234,13 @@ function downloadPDF(r){
   const a=el("a");a.href=url;a.download="CloudWise-"+r.workload.name.replace(/[^a-zA-Z0-9]+/g,"-")+".pdf";
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-$("export-pdf").addEventListener("click",()=>{if(current)downloadPDF(current);});
+$("export-pdf").addEventListener("click",()=>{if(!current)return;
+  const form=getWorkload();
+  if(Object.keys(form).some(k=>JSON.stringify(form[k])!==JSON.stringify(current.workload[k]))){
+    notify("Calculate the edited workload before exporting.");
+    return;
+  }
+  downloadPDF(current);});
 async function init(){
   hourEditor();drawMini();checkHealth();showRateCard();refreshSaved();
   const match=location.pathname.match(/^\/scenario\/([a-f0-9-]+)$/i);
